@@ -1,26 +1,29 @@
+import Scene from "@/components/Scene";
+import SmoothScroll from "@/components/SmoothScroll";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
 import Skills from "@/components/Skills";
+import Replay from "@/components/Replay";
 import Projects from "@/components/Projects";
 import Experience from "@/components/Experience";
+import About from "@/components/About";
 import Contact from "@/components/Contact";
 
 export default function Home() {
   return (
     <>
+      <SmoothScroll />
+      <Scene />
       <Nav />
-      <main className="overflow-x-hidden">
+      <main>
         <Hero />
         <About />
         <Skills />
+        <Replay />
         <Projects />
         <Experience />
         <Contact />
       </main>
-      <footer className="border-t border-zinc-800 py-8 text-center text-sm text-zinc-500">
-        © {new Date().getFullYear()} Emon Bepari · Built with Next.js & Tailwind CSS
-      </footer>
     </>
   );
 }
