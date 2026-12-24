@@ -1,55 +1,51 @@
 import Image from "next/image";
 import { jobs, schooling } from "@/data/profile";
-import Tilt from "./Tilt";
+import { Icon3D } from "./Icons3D";
+
+const awards = [
+  { src: "/award-electronics-2023.webp", w: 1051, h: 711, alt: "Emon and four teammates holding trophies in front of the CSE Project Show screen", title: "Champion, Electronics Lab", text: "CSE Project Show, summer 2023. An automated shuttle service that ran entirely on one Arduino Uno." },
+  { src: "/award-microprocessors-2024.webp", w: 822, h: 570, alt: "The PhysioSmart team receiving their award on stage with university faculty", title: "First runner-up, Microprocessors Lab", text: "Project Show, October 2024. PhysioSmart, the smart wheelchair." },
+];
 
 export default function Experience() {
   return (
-    <section id="experience" className="experience" data-shape="field" data-tone="#2a0a5c">
+    <section id="experience" className="experience" data-shape="field" data-tone="#0e0e3a">
       <div className="wrap">
-        <h2>Experience</h2>
-        <ol className="jobs">
-          {jobs.map((j) => (
-            <li key={j.role} className={j.current ? "now" : undefined}>
-              <p className="when">{j.period}</p>
-              <div>
-                <h3>{j.role}</h3>
-                <p className="what">{j.org}</p>
-                {j.text && <p>{j.text}</p>}
-                {j.link && <p className="links"><a href={j.link} target="_blank" rel="noopener">Lab repository</a></p>}
-              </div>
-            </li>
+        <h2>Experience and education</h2>
+        <div className="bento lit">
+          <div className="card jobs">
+            <ol>
+              {jobs.map((j) => (
+                <li key={j.role}>
+                  <p className="when">{j.period}</p>
+                  <h3>{j.role}</h3>
+                  <p className="soft">{j.org}</p>
+                  <p>{j.text}{j.link && <> <a className="inline" href={j.link} target="_blank" rel="noopener">See the lab repository</a></>}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="card school">
+            <ul>
+              {schooling.map((s) => (
+                <li key={s.what}>
+                  <div><h3>{s.what}</h3><p className="soft">{s.where}</p></div>
+                  <p className="grade"><b>{s.grade}</b> {s.of}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="soft">Merit scholarship at UIU: full tuition waiver in most trimesters and half in the rest.</p>
+          </div>
+          {awards.map((a) => (
+            <figure key={a.src} className="card award half">
+              <Image src={a.src} alt={a.alt} width={a.w} height={a.h} sizes="(max-width: 999px) 92vw, 580px" />
+              <figcaption>
+                <Icon3D name="trophy" />
+                <div><h3>{a.title}</h3><p>{a.text}</p></div>
+              </figcaption>
+            </figure>
           ))}
-        </ol>
-
-        <h2>Awards</h2>
-        <div className="awards">
-          <figure className="big">
-            <Tilt><Image src="/award-electronics-2023.webp" alt="Emon and four teammates holding trophies in front of the CSE Project Show screen" width={1051} height={711} sizes="(max-width: 900px) 92vw, 640px" /></Tilt>
-            <figcaption>
-              <h3>Champion, Electronics Lab</h3>
-              <p>CSE Project Show, summer 2023. An automated shuttle service that ran entirely on one Arduino Uno.</p>
-            </figcaption>
-          </figure>
-          <figure>
-            <Tilt><Image src="/award-microprocessors-2024.webp" alt="The PhysioSmart team receiving their award on stage with university faculty" width={822} height={570} sizes="(max-width: 900px) 92vw, 460px" /></Tilt>
-            <figcaption>
-              <h3>First runner-up, Microprocessors Lab</h3>
-              <p>Project Show, October 2024. PhysioSmart, the smart wheelchair with medicine detection.</p>
-            </figcaption>
-          </figure>
         </div>
-
-        <h2>Education</h2>
-        <ul className="school">
-          {schooling.map((s) => (
-            <li key={s.what}>
-              <h3>{s.what}</h3>
-              <p>{s.where}, {s.when}</p>
-              <b>{s.grade}</b>
-            </li>
-          ))}
-        </ul>
-        <p className="quiet">Merit scholarship at UIU: full tuition waiver in most trimesters and half in the rest.</p>
       </div>
     </section>
   );

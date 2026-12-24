@@ -23,7 +23,7 @@ export default function FitCheck() {
   const S = 46, W = gw * S, L = gl * S, cw = car.w * S, cl = car.l * S;
   return (
     <div className="fit">
-      <svg viewBox="-160 -100 320 200" role="img" aria-label={`${car.name} in a ${gw.toFixed(1)} by ${gl.toFixed(1)} metre garage. ${verdict}.`}>
+      <svg viewBox="-160 -94 320 188" role="img" aria-label={`${car.name} in a ${gw.toFixed(1)} by ${gl.toFixed(1)} metre garage. ${verdict}.`}>
         <path className="fit-wall" d={`M${L / 2} ${-W / 2}H${-L / 2}V${W / 2}H${L / 2}`} />
         <g className={fits ? "fit-car" : "fit-car no"}>
           <rect x={-cl / 2} y={-cw / 2} width={cl} height={cw} rx={cw * 0.24} />
