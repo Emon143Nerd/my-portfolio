@@ -1,27 +1,19 @@
 import { profile } from "@/data/profile";
-import { GitHubIcon, LinkedInIcon, MailIcon, PhoneIcon } from "./Icons";
+import CvMenu from "./CvMenu";
+import { GitHubIcon, LinkedInIcon, PhoneIcon } from "./Icons";
 
 export default function Contact() {
-  const items = [
-    { label: profile.email, href: `mailto:${profile.email}`, icon: <MailIcon /> },
-    { label: `${profile.phone} (WhatsApp)`, href: profile.whatsapp, icon: <PhoneIcon /> },
-    { label: "linkedin.com/in/emon-bepari", href: profile.linkedin, icon: <LinkedInIcon /> },
-    { label: "github.com/Emon143Nerd", href: profile.github, icon: <GitHubIcon /> },
-  ];
   return (
-    <section id="contact" className="section">
-      <div className="card glow p-8 text-center md:p-12">
-        <p className="eyebrow">Contact</p>
-        <h2 className="h2">Let&apos;s work together</h2>
-        <p className="mx-auto mt-3 max-w-xl text-zinc-400">
-          I&apos;m open to AI automation and software engineering roles, remote or in Dhaka. The fastest way to reach me is email or WhatsApp.
-        </p>
-        <div className="mx-auto mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
-          {items.map((i) => (
-            <a key={i.href} href={i.href} target="_blank" rel="noopener" className="btn btn-ghost justify-center">
-              {i.icon} <span className="truncate">{i.label}</span>
-            </a>
-          ))}
+    <section id="contact" className="contact" data-shape="network" data-tone="#0f0838">
+      <div className="wrap">
+        <h2>Have something worth building?</h2>
+        <p className="lead">AI systems, research, teaching or a strange hardware idea. Email is the quickest way to reach me.</p>
+        <a className="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <div className="row">
+          <a className="btn btn-line" href={profile.whatsapp} target="_blank" rel="noopener"><PhoneIcon /> WhatsApp</a>
+          <a className="btn btn-line" href={profile.linkedin} target="_blank" rel="noopener"><LinkedInIcon /> LinkedIn</a>
+          <a className="btn btn-line" href={profile.github} target="_blank" rel="noopener"><GitHubIcon /> GitHub</a>
+          <CvMenu up />
         </div>
       </div>
     </section>

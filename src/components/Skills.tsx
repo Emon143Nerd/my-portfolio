@@ -1,20 +1,26 @@
-import { skills } from "@/data/profile";
+import { disciplines } from "@/data/profile";
 
 export default function Skills() {
   return (
-    <section id="skills" className="section">
-      <p className="eyebrow">Skills</p>
-      <h2 className="h2">Tools I use to ship</h2>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {skills.map((g) => (
-          <div key={g.title} className="card p-5">
-            <h3 className="font-semibold text-zinc-100">{g.title}</h3>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {g.items.map((i) => <span key={i} className="chip">{i}</span>)}
+    <div id="skills">
+      {disciplines.map((d) => (
+        <section key={d.id} id={d.id} className="panel" data-shape={d.shape} data-tone={d.tone}>
+          <div className="wrap">
+            <div className="panel-text">
+              <h2>{d.title}</h2>
+              <p className="lead">{d.lead}</p>
+              <dl>
+                {d.groups.map((g) => (
+                  <div key={g.name}>
+                    <dt>{g.name}</dt>
+                    <dd>{g.items.map((i) => <span key={i}>{i}</span>)}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
-        ))}
-      </div>
-    </section>
+        </section>
+      ))}
+    </div>
   );
 }

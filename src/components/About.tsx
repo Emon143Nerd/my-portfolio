@@ -1,21 +1,21 @@
-import { about, stats } from "@/data/profile";
+import Image from "next/image";
 
 export default function About() {
   return (
-    <section id="about" className="section">
-      <p className="eyebrow">About</p>
-      <h2 className="h2">Automation that businesses can actually trust</h2>
-      <div className="mt-8 grid gap-10 md:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-4 leading-relaxed text-zinc-400">
-          {about.map((p) => <p key={p.slice(0, 20)}>{p}</p>)}
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          {stats.map((s) => (
-            <div key={s.label} className="card p-5">
-              <p className="text-3xl font-bold text-zinc-50">{s.value}</p>
-              <p className="mt-1 text-sm text-zinc-400">{s.label}</p>
-            </div>
-          ))}
+    <section id="about" className="about" data-shape="field" data-tone="#130a4a">
+      <div className="wrap about-grid">
+        <Image src="/emon.jpeg" alt="Emon Bepari" width={640} height={640} sizes="(max-width: 900px) 60vw, 340px" className="portrait" />
+        <div>
+          <h2>I started with an Arduino and ended up building AI agents.</h2>
+          <p>
+            In 2023 my team won the university electronics show with a shuttle service that ran on a single Arduino Uno. Since
+            then I have put a camera and a voice on a wheelchair, trained a model that finds fractures in X-rays, and built an AI
+            receptionist that books appointments without ever being trusted to decide anything on its own.
+          </p>
+          <p>
+            I now work as a software engineer at Millennium Information Solution Ltd. (MISL). Outside work I keep building AI
+            automation, and I make 3D games with agentic AI assistance.
+          </p>
         </div>
       </div>
     </section>
