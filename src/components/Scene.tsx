@@ -4,15 +4,27 @@ import { useEffect, useRef } from "react";
 
 /**
  * One particle sculpture that lives behind the whole page and rebuilds itself
- * to match the section on screen. Sections opt in with data-shape / data-tone.
+ * to match what is on screen. Elements opt in with data-shape, sections set the
+ * page colour with data-tone, and [data-stage] marks where the sculpture stands.
  */
-type Shape = "network" | "gate" | "windows" | "chip" | "car" | "cap" | "field";
+type Shape = "orbit" | "network" | "gate" | "windows" | "chip" | "car" | "cap" | "field";
 
 const rnd = (a = -1, b = 1) => a + Math.random() * (b - a);
 type V = [number, number, number];
 
 function sample(shape: Shape): V {
   switch (shape) {
+    case "orbit": {
+      // Three tilted rings and a thin shell, sized to stand around the portrait.
+      const p = Math.random();
+      if (p < 0.78) {
+        const k = Math.floor(rnd(0, 3)), a = rnd(0, Math.PI * 2), R = [2.35, 2.75, 3.1][k] + rnd(-0.045, 0.045);
+        const x = Math.cos(a) * R, z = Math.sin(a) * R, t = [0.5, -0.42, 1.2][k];
+        return [x * Math.cos(t), x * Math.sin(t) + z * 0.28, z];
+      }
+      const a = rnd(0, Math.PI * 2), z = rnd(), q = Math.sqrt(1 - z * z), R = rnd(2.2, 3);
+      return [Math.cos(a) * q * R, Math.sin(a) * q * R, z * R];
+    }
     case "network": {
       const layers = [4, 6, 6, 3];
       const node = (l: number, i: number): V => {
@@ -126,6 +138,7 @@ function sample(shape: Shape): V {
 }
 
 const POSE: Record<Shape, V> = {
+  orbit: [0.1, -0.1, 0],
   network: [0.12, -0.45, 0],
   gate: [0.16, -0.62, 0],
   windows: [0.12, -0.6, 0],
@@ -146,9 +159,9 @@ void main(){
   gl_Position = projectionMatrix * mv;
   float pulse = pow(max(0., sin(p.x*1.15 - uTime*1.7 + seed*.9)), 14.);
   float g = clamp((p.x + p.y*.55)/uSpan*.5+.5, 0., 1.);
-  vec3 uv = vec3(.42,.34,1.), mg = vec3(.96,.29,.93), og = vec3(1.,.62,.27);
-  vColor = g<.5 ? mix(uv,mg,g*2.) : mix(mg,og,(g-.5)*2.);
-  vColor = mix(vColor, vec3(1.), pulse*.65);
+  vec3 cy = vec3(.2,.85,1.), bl = vec3(.25,.42,1.), vi = vec3(.66,.36,1.);
+  vColor = g<.5 ? mix(cy,bl,g*2.) : mix(bl,vi,(g-.5)*2.);
+  vColor = mix(vColor, vec3(1.,.78,.45), pulse*.8);
   vAlpha = .42 + .4*fract(seed*7.13) + pulse*.4;
   gl_PointSize = uSize * (.55 + seed*.9 + pulse) / -mv.z;
 }`;
@@ -170,17 +183,29 @@ export default function Scene() {
     let cancelled = false;
 
     // Page colour works even where WebGL doesn't.
-    let current: Shape = "network";
+    let current: Shape = "orbit";
+    let stage: HTMLElement | null = null;
     let onShape: (s: Shape) => void = () => {};
-    const sections = [...document.querySelectorAll<HTMLElement>("[data-tone]")];
+    const tones = [...document.querySelectorAll<HTMLElement>("[data-tone]")];
+    const shapes = [...document.querySelectorAll<HTMLElement>("[data-shape]")];
     const pick = () => {
-      const mid = window.innerHeight * 0.42;
-      const s = sections.find((n) => { const r = n.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
-      if (!s) return;
-      document.body.style.backgroundColor = s.dataset.tone!;
-      const next = (s.dataset.shape || "field") as Shape;
+      const mid = window.innerHeight * 0.46;
+      const at = (list: HTMLElement[]) => list.find((n) => { const r = n.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
+      const tone = at(tones);
+      if (tone) document.body.style.backgroundColor = tone.dataset.tone!;
+      // In the gap between two cards, use whichever is nearest.
+      const gap = (n: HTMLElement) => { const r = n.getBoundingClientRect(); return Math.max(r.top - mid, mid - r.bottom); };
+      const on = at(shapes) ?? shapes.reduce((x, y) => (gap(y) < gap(x) ? y : x));
+      const home = on.closest("[data-tone]")?.querySelector<HTMLElement>("[data-stage]") ?? null;
+      stage = home?.offsetWidth ? home : null;
+      const next = (stage ? on.dataset.shape : "field") as Shape;
       if (next !== current) { current = next; onShape(next); }
     };
+    const over = (e: PointerEvent) => {
+      const s = e.target instanceof Element ? e.target.closest<HTMLElement>(".card[data-shape]")?.dataset.shape as Shape | undefined : undefined;
+      if (s && stage && s !== current) { current = s; onShape(s); }
+    };
+    window.addEventListener("pointerover", over, { passive: true });
     window.addEventListener("scroll", pick, { passive: true });
     window.addEventListener("resize", pick);
     pick();
@@ -190,7 +215,7 @@ export default function Scene() {
       if (cancelled) return;
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let renderer: InstanceType<typeof T.WebGLRenderer>;
-      try { renderer = new T.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" }); }
+      try { renderer = new T.WebGLRenderer({ alpha: true, antialias: false }); }
       catch { return; }
 
       const small = window.innerWidth < 900;
@@ -227,25 +252,27 @@ export default function Scene() {
       el.appendChild(renderer.domElement);
 
       let target = points(current);
-      let wide = true, side = 0, lift = 0, scale = 1;
+      let vw = 1, vh = 1;
       const size = () => {
         const w = el.clientWidth, h = el.clientHeight, dpr = Math.min(devicePixelRatio, small ? 1.5 : 1.75);
         renderer.setPixelRatio(dpr);
         renderer.setSize(w, h);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        const vh = 2 * Math.tan((38 * Math.PI) / 360) * 11, vw = vh * camera.aspect;
-        wide = w >= 1000;
-        side = wide ? vw * 0.235 : 0;
-        lift = wide ? 0 : vh * 0.2;
-        scale = wide ? Math.min(1, vw / 13.5) : Math.min(0.62, vw / 7.2);
-        uniforms.uSize.value = 34 * dpr * (h / 800);
+        vh = 2 * Math.tan((38 * Math.PI) / 360) * 11; vw = vh * camera.aspect;
+        uniforms.uSize.value = (small ? 26 : 32) * dpr * (h / 800);
       };
       size();
+      const place = (): V => {
+        if (!stage || current === "field") return [0, 0, 1];
+        const b = stage.getBoundingClientRect(), W = el.clientWidth, H = el.clientHeight;
+        return [((b.left + b.width / 2) / W - 0.5) * vw, (0.5 - (b.top + b.height / 2) / H) * vh, Math.min(((b.width / W) * vw) / 6.3, ((b.height / H) * vh) / 5)];
+      };
 
       const mouse = { x: 0, y: 0 };
       const move = (e: PointerEvent) => { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1; };
-      const k = { x: side, y: lift, s: scale, rx: POSE[current][0], ry: POSE[current][1], rz: POSE[current][2] };
+      const at0 = place();
+      const k = { x: at0[0], y: at0[1], s: at0[2], rx: POSE[current][0], ry: POSE[current][1], rz: POSE[current][2] };
 
       const frame = (dt: number, snap: boolean) => {
         const field = current === "field";
@@ -260,9 +287,10 @@ export default function Scene() {
         geo.attributes.position.needsUpdate = true;
         const p = POSE[current], t = uniforms.uTime.value;
         const sway = field || snap ? 0 : Math.sin(t * 0.35) * 0.28;
-        k.x += ((field ? 0 : side) - k.x) * e;
-        k.y += ((field ? 0 : lift) - k.y) * e;
-        k.s += ((field ? 1 : scale) - k.s) * e;
+        const [px, py, ps] = place(), q = snap ? 1 : 1 - Math.exp(-dt * 11);
+        k.x += (px - k.x) * q;
+        k.y += (py - k.y) * q;
+        k.s += (ps - k.s) * q;
         k.rx += (p[0] + mouse.y * (field ? 0.03 : 0.16) - k.rx) * e;
         k.ry += (p[1] + sway + mouse.x * (field ? 0.05 : 0.3) - k.ry) * e;
         k.rz += (p[2] - k.rz) * e;
@@ -271,7 +299,7 @@ export default function Scene() {
         group.rotation.set(k.rx, k.ry, k.rz);
         uniforms.uField.value += ((field ? 1 : 0) - uniforms.uField.value) * e;
         uniforms.uSpan.value += ((field ? 8 : 3) - uniforms.uSpan.value) * e;
-        const o = field ? 0.3 : wide ? 1 : 0.8;
+        const o = field ? 0.3 : 0.95;
         uniforms.uOpacity.value += (o - uniforms.uOpacity.value) * e;
         renderer.render(scene, camera);
       };
@@ -306,6 +334,7 @@ export default function Scene() {
       cancelled = true;
       window.removeEventListener("scroll", pick);
       window.removeEventListener("resize", pick);
+      window.removeEventListener("pointerover", over);
       stop();
     };
   }, []);
